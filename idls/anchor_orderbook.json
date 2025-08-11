@@ -1,0 +1,1128 @@
+{
+  "address": "AtB8TJoE6YShYh7RdiroVTakjGBbKiMNC5Hn948Y5Pv7",
+  "metadata": {
+    "name": "anchor_orderbook",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "close_order",
+      "discriminator": [
+        90,
+        103,
+        209,
+        28,
+        7,
+        63,
+        168,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "docs": [
+            "The user creating the order."
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "order"
+          ]
+        },
+        {
+          "name": "order",
+          "writable": true
+        },
+        {
+          "name": "listed_token_mint",
+          "docs": [
+            "The token mint of the asset being listed for trade (e.g., Token X)."
+          ],
+          "relations": [
+            "order"
+          ]
+        },
+        {
+          "name": "accepting_token_mint",
+          "docs": [
+            "The token mint of the asset being accepted as payment (e.g., Token Y)."
+          ],
+          "relations": [
+            "order"
+          ]
+        },
+        {
+          "name": "creator_listed_token_ata",
+          "docs": [
+            "The creator's associated token account for the token they are listing."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listed_token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "order"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listed_token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "place_order",
+      "discriminator": [
+        51,
+        194,
+        155,
+        175,
+        109,
+        130,
+        96,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "docs": [
+            "The user creating the order."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "order",
+          "docs": [
+            "The order's PDA account, which stores the order details.",
+            "- `init`: Creates the account on-chain.",
+            "- `payer = creator`: The `creator` pays for the account's rent.",
+            "- `space`: The size of the `Order` struct plus Anchor's discriminator.",
+            "- `seeds = [b\"order\", creator.key().as_ref(), listed_token_mint.key().as_ref(), &[seed]]`: Derives a unique",
+            "address for the order. The `seed` parameter allows a single user to create",
+            "multiple orders without address conflicts.",
+            "- `bump`: The bump seed for the PDA."
+          ],
+          "writable": true
+        },
+        {
+          "name": "listed_token_mint",
+          "docs": [
+            "The token mint of the asset being listed for trade (e.g., Token X)."
+          ]
+        },
+        {
+          "name": "accepting_token_mint",
+          "docs": [
+            "The token mint of the asset being accepted as payment (e.g., Token Y)."
+          ]
+        },
+        {
+          "name": "creator_listed_token_ata",
+          "docs": [
+            "The creator's associated token account for the token they are listing."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listed_token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "The vault account that will hold the listed tokens in escrow.",
+            "This is an ATA owned by the `order` PDA.",
+            "- `init_if_needed`: Creates the account if it doesn't already exist.",
+            "- `payer = creator`: The `creator` pays for the account's rent.",
+            "- `associated_token::mint = listed_token_mint`: Ensures the vault holds the correct token.",
+            "- `associated_token::authority = order`: The `order` PDA is the owner of this account."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "order"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listed_token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        }
+      ],
+      "args": [
+        {
+          "name": "seed",
+          "type": "u8"
+        },
+        {
+          "name": "listed_token_amount",
+          "type": "u64"
+        },
+        {
+          "name": "listed_token_price",
+          "type": "u64"
+        },
+        {
+          "name": "order_type",
+          "type": {
+            "defined": {
+              "name": "OrderType"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolve_order",
+      "discriminator": [
+        45,
+        109,
+        92,
+        142,
+        116,
+        142,
+        49,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "seller_mint",
+          "docs": [
+            "The mint address of the token that the seller is offering (e.g., SOL)."
+          ]
+        },
+        {
+          "name": "buyer_mint",
+          "docs": [
+            "The mint address of the token that the buyer is offering (e.g., USDC)."
+          ]
+        },
+        {
+          "name": "buy_order",
+          "docs": [
+            "The PDA for the buy order. This account holds the details of the buyer's request."
+          ],
+          "writable": true
+        },
+        {
+          "name": "sell_order",
+          "docs": [
+            "The PDA for the sell order. This account holds the details of the seller's offer."
+          ],
+          "writable": true
+        },
+        {
+          "name": "buy_order_vault",
+          "docs": [
+            "The vault where the buyer's listed tokens (buyer's payment token) are stored."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "buy_order"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buy_order.listed_token_mint",
+                "account": "Order"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "sell_order_vault",
+          "docs": [
+            "The vault where the seller's listed tokens (seller's asset token) are stored."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "sell_order"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "sell_order.listed_token_mint",
+                "account": "Order"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "buyer_ata",
+          "docs": [
+            "The buyer's Associated Token Account (ATA) where they will receive tokens from the seller."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "buyer"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "sell_order.listed_token_mint",
+                "account": "Order"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "seller_ata",
+          "docs": [
+            "The seller's Associated Token Account (ATA) where they will receive tokens from the buyer."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "seller"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buy_order.listed_token_mint",
+                "account": "Order"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        }
+      ],
+      "args": [
+        {
+          "name": "buyer",
+          "type": "pubkey"
+        },
+        {
+          "name": "seller",
+          "type": "pubkey"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Order",
+      "discriminator": [
+        134,
+        173,
+        223,
+        185,
+        77,
+        86,
+        28,
+        51
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Order",
+      "docs": [
+        "Represents a single order in the order book.",
+        "This account stores all the necessary information for a user's buy or sell order."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "docs": [
+              "The public key of the wallet that created the order.",
+              "This is the user who wants to perform the trade."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "listed_token_mint",
+            "docs": [
+              "The public key of the token mint for the asset being listed.",
+              "For a SELL order, this is the token the user wants to get rid of (e.g., token_x).",
+              "For a BUY order, this is the token the user wants to acquire (e.g., token_x)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "listed_token_amount",
+            "docs": [
+              "The total quantity of the `listed_token_mint` that the user wants to trade."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "listed_token_price",
+            "docs": [
+              "The price of one unit of the `listed_token_mint`, denominated in the `accepting_token_mint`.",
+              "For example, if Alice sells `token_x` for `token_y` at a price of 2, this value is 2.",
+              "Note: This is an integer price. For real-world use, this would likely be a fixed-point decimal",
+              "or a floating-point number to handle smaller units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "accepting_token_mint",
+            "docs": [
+              "The public key of the token mint that the user is willing to accept as payment.",
+              "For a SELL order, this is the token the user wants to receive (e.g., token_y).",
+              "For a BUY order, this is the token the user is paying with (e.g., token_y)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "filled_amount",
+            "docs": [
+              "The amount of the `listed_token_amount` that has already been filled or traded.",
+              "This value increases as the order is partially or fully matched."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "order_type",
+            "docs": [
+              "The type of order: `Buy` or `Sell`."
+            ],
+            "type": {
+              "defined": {
+                "name": "OrderType"
+              }
+            }
+          },
+          {
+            "name": "order_status",
+            "docs": [
+              "The current status of the order: `Open`, `PartiallyFilled`, or `Filled`."
+            ],
+            "type": {
+              "defined": {
+                "name": "OrderStatus"
+              }
+            }
+          },
+          {
+            "name": "seed",
+            "docs": [
+              "A unique identifier for the order, allowing a single user to create multiple",
+              "orders without conflicting with each other on the same program-derived account."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "The bump seed used to derive the program address for this account."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderStatus",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Filled"
+          },
+          {
+            "name": "PartiallyFilled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderType",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Buy"
+          },
+          {
+            "name": "Sell"
+          }
+        ]
+      }
+    }
+  ]
+}
